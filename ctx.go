@@ -808,6 +808,9 @@ iploop:
 		}
 
 		s := utils.TrimRight(headerValue[i:j], ' ')
+		if s == "" {
+			continue iploop
+		}
 
 		if c.app.config.EnableIPValidation {
 			// Skip validation if IP is clearly not IPv4/IPv6, otherwise validate without allocations
@@ -870,7 +873,10 @@ func (c *Ctx) extractIPFromHeader(header string) string {
 		return c.fasthttp.RemoteIP().String()
 	}
 
-	return headerValue
+	if len(cleanedIPs) > 0 {
+		return strings.Join(cleanedIPs, ", ")
+	}
+	return c.fasthttp.RemoteIP().String()
 }
 
 // IPs returns a string slice of IP addresses specified in the X-Forwarded-For request header.

@@ -1896,6 +1896,10 @@ func Test_Ctx_IP_Malformed_XForwardedFor(t *testing.T) {
 		{"203.0.113.195, , 70.41.3.18", "203.0.113.195"},
 		{"  ,  203.0.113.195  , 70.41.3.18", "203.0.113.195"},
 		{",,", "127.0.0.1"}, // Should fallback to remote IP
+		{" 203.0.113.195 ", "203.0.113.195"},
+		{"203.0.113.195 , 70.41.3.18", "203.0.113.195, 70.41.3.18"},
+		{" 203.0.113.195 , 70.41.3.18 ", "203.0.113.195, 70.41.3.18"},
+		{"  ", "127.0.0.1"},
 	}
 
 	for _, tt := range tests {
@@ -1966,6 +1970,10 @@ func Test_Ctx_IPs(t *testing.T) {
 	// missing header
 	c.Request()
 	utils.AssertEqual(t, 0, len(c.IPs()))
+
+	// empty segments are skipped
+	c.Request().Header.Set(HeaderXForwardedFor, ", 127.0.0.1, , 127.0.0.2, ")
+	utils.AssertEqual(t, []string{"127.0.0.1", "127.0.0.2"}, c.IPs())
 }
 
 func Test_Ctx_IPs_With_IP_Validation(t *testing.T) {
